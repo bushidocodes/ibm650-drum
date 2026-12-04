@@ -1,0 +1,1 @@
+const u=250;function o(i,f,c=250){if(!Number.isFinite(i)||!(c>0))return 0;const{startMs:n,endMs:r}=f;if(i<n||i>=r)return 0;const e=Math.min(c,(r-n)/2),a=i-n,s=r-i;let t=1;return a<e&&(t=a/e),s<e&&(t=Math.min(t,s/e)),t<0?0:t>1?1:t}const A='"Helvetica Neue", Helvetica, Arial, system-ui, sans-serif';export{u as CAPTION_FADE_MS,A as CAPTION_FONT_STACK,o as captionOpacity};
