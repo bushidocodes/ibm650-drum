@@ -30,7 +30,7 @@ printed page numbers of that manual.
 | 24 | STD | store distributor to D |
 | 20 / 21 | STL / STU | store lower / upper accumulator into D (D must be 0000-1999) |
 | 22 / 23 | SDA / SIA | replace digits 8-5 (data address) / 4-1 (instruction address) of the word at D with the same digits of the lower accumulator |
-| 19 | MPY | multiply: multiplier in lower, multiplicand = word at D |
+| 19 | MPY | multiply: multiplier in the UPPER accumulator, multiplicand = word at D (p.35) |
 | 14 / 64 | DIV / DVR | divide 20-digit accumulator by word at D; quotient in lower, remainder in upper (DVR resets the remainder to zero) |
 | 30 / 31 | SRT / SRD | shift accumulator right by units digit of D (SRD rounds; digit 0 means 10 for SRD) |
 | 35 / 36 | SLT / SCT | shift left by units digit of D / shift left and count (count goes into the two lowest digits of lower) |
@@ -47,9 +47,11 @@ Not implemented in v1: table lookup (84), the optional features (index registers
 ### Arithmetic semantics
 - Add/subtract: algebraic on the signed 20-digit accumulator. AUP/SUP align D with the upper half (D times 10^10), ALO/SLO and the absolute variants align D with the lower half. Carry out of the top digit sets the overflow indicator and the accumulator keeps its low 20 digits. If a result is exactly zero it keeps the accumulator's previous sign (documented simplification).
 - Overflow switch: STOP (default) halts the machine when overflow occurs; SENSE lets the program test it with BOV.
-- MPY: product = |lower| x |D|, sign = XOR of the signs; the 20-digit result fills the accumulator. If the upper accumulator held a value, it is added to the product (the real machine's exact behaviour with non-zero upper is not modelled).
+- MPY (p.35): the multiplier is the UPPER accumulator (it is lost); the multiplicand is the word at D (it stays in the distributor). The 20-digit product is developed starting at the low-order end of the lower half. If the lower half held a number at the start, its absolute value is added to the upper half of the product (so product = |upper| x |D| + |lower| x 10^10, the sign is the XOR of the signs of the multiplier and multiplicand). Carry out of the top sets overflow. The manual's own square-root example (Figure 87) relies on this: with lower = 0.5 and multiplier = 0.5 it forms (A+1)/2. Special case: minus zero in a drum word multiplied by +1 yields minus zero in the accumulator (p.95).
 - DIV/DVR: dividend is the 20-digit accumulator, divisor the word at D. |divisor| must exceed |upper| else quotient overflow: the machine stops (p.36-37). Division by zero also stops. Quotient to lower with sign = XOR of the divisor and dividend signs; remainder to upper with the sign of the dividend. DVR then zeroes the upper half. The accumulator's sign tested by BMI after a divide is the lower (quotient) sign.
-- SCT: shifts the accumulator left until the top upper digit is non-zero; digits 2-1 of lower receive the count. The units digit of D is the ten's-complement style start count (SIMH reference behaviour: n = (10 - d) mod 10 plus shifts done). Keep it simple and document it.
+- SLT (35): shift left by the units digit of D (0 = no shift); digits shifted off the left end are lost; the overflow indicator is NOT set (p.40). SRT (30): shift right by the units digit (0 = none); digits shifted off the right are lost. SRD (31): as SRT but a 5 (-5 if negative) is added in a blind position to round; units digit 0 means a shift of 10 with rounding (p.40). Shifts do not change the sign.
+- SCT (36) (p.41): shift the accumulator left until a non-zero digit is in the top position of the upper half or the counter would exceed ten. The shift counter starts at the tens complement of the units digit of D (zero if the digit is zero) and gains 1 per shift; when the shifting stops the counter value replaces the two low-order digits of the lower half. If no shift is needed the two low digits become 00; if the counter would exceed ten the overflow indicator is set and 10 is inserted. Manual examples with D=0000: upper 0000012345 / lower 2222255555 gives 1234522222 / 5555500005; D=0006 with 0000123456 gives 1234 ... 55 55 55 ... see p.41.
+
 
 ## Timing (word times, wt)
 Everything is derived from the manual's Figure 78 (sequence chart), Figures 81-83 (optimum programming rules, pp. 84-85) and the worked example on pp. 82-83.
@@ -80,7 +82,7 @@ Offsets `dmin` (data address earliest = n + dmin) from Figures 81-83:
 | 14, 64 DIV | 61 + 2*Sq | 60 + 2*Sq |
 | 20, 21, 22, 23, 24, 69 | 3 | 3 |
 
-Sm = sum of the digits of the multiplier (the lower accumulator at the start of the multiply), Sq = sum of the digits of the quotient produced.
+Sm = sum of the digits of the multiplier (the upper accumulator at the start of the multiply), Sq = sum of the digits of the quotient produced.
 
 Branches and no-ops (here the "d" column is the earliest word time at which the branch target may be read, the "i" column the earliest for the fall-through; both are offsets from n):
 
@@ -107,3 +109,6 @@ Card read/punch (70, 71): the actuate time (7-43 ms read, 7-55.8 ms punch) overl
 - Shift right 3 at 0009: next instruction zero-wait at 0015, 0016 or 0017 (pp. 83, 85).
 - Sequential placement needs at least 51 word times per operation/instruction pair (p. 83); worst case for an add is 106 word times = 10.176 ms (p. 83).
 - Optimum example from p. 84: op 15 at n=0001 gives d = n + 3 = 0004 and i = d + 5 = 0009.
+
+- Cross-checks against other sources: Wikipedia (citing the manual) gives 7 to 106 word times for add/subtract, 23 to 253 for multiply and 63 to 293 for divide; the model above reproduces 7, 106, 23 and 63 as minima/maxima. <https://en.wikipedia.org/wiki/IBM_650>
+- Square-root example, Figure 87 (p.88): the manual says the sequential program takes .321 s and the optimum one .152 s for about five iterations. `samples/historical/manual-sqrt-*.asm` reproduces both and the tests report what this emulator measures.
