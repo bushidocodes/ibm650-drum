@@ -1,0 +1,503 @@
+/* IBM 650 stage. Logical pixels live on #stage; the viewport only scales it. */
+
+:root {
+  --bg-0: #0b0d10;
+  --bg-1: #14181d;
+  --steel-0: #2c333b;
+  --steel-1: #454e59;
+  --steel-2: #1a1f25;
+  --ink: #c5ced6;
+  --ink-dim: #8b969f;
+  --amber: #ffb347;
+  --amber-deep: #ff8a1f;
+  --teal: #5ee2d0;
+  --hot: #ff4d2e;
+  --screw: #9aa3ad;
+  color-scheme: dark;
+}
+
+* { box-sizing: border-box; }
+
+html, body {
+  margin: 0;
+  height: 100%;
+  background: #000;
+  color: var(--ink);
+  font-family: "Segoe UI", system-ui, sans-serif;
+}
+
+body {
+  min-height: 100%;
+  background:
+    radial-gradient(ellipse at 50% 40%, var(--bg-1) 0%, var(--bg-0) 62%, #050607 100%);
+}
+
+/* Fine grain, painted once over the window. */
+body::before {
+  content: "";
+  position: fixed;
+  inset: 0;
+  pointer-events: none;
+  opacity: 0.18;
+  z-index: 8;
+  background-image: url("data:image/svg+xml;utf8,<svg xmlns='http://www.w3.org/2000/svg' width='180' height='180'><filter id='n'><feTurbulence type='fractalNoise' baseFrequency='0.85' numOctaves='2' stitchTiles='stitch'/><feColorMatrix values='0 0 0 0 0.7  0 0 0 0 0.75  0 0 0 0 0.8  0 0 0 0.55 0'/></filter><rect width='100%' height='100%' filter='url(%23n)'/></svg>");
+  mix-blend-mode: overlay;
+}
+
+#app { min-height: 100%; }
+
+body.demo, body.demo #app {
+  height: 100%;
+  overflow: hidden;
+}
+
+.viewport {
+  position: relative;
+  width: 100%;
+  overflow: hidden;
+  background: #000;
+}
+
+.viewport.letterbox {
+  position: fixed;
+  inset: 0;
+}
+
+#stage {
+  position: absolute;
+  left: 0;
+  top: 0;
+  transform-origin: 0 0;
+  background:
+    radial-gradient(ellipse at 50% 42%, #171c22 0%, #0c0f13 72%);
+  overflow: hidden;
+}
+
+/* Very light CRT lines. Toggle with body.crt (on by default). */
+body.crt #stage::after {
+  content: "";
+  position: absolute;
+  inset: 0;
+  pointer-events: none;
+  z-index: 4;
+  background: repeating-linear-gradient(
+    to bottom,
+    rgba(0, 0, 0, 0.16) 0px,
+    rgba(0, 0, 0, 0.16) 1px,
+    transparent 1px,
+    transparent 3px
+  );
+  mix-blend-mode: multiply;
+  opacity: 0.35;
+}
+
+.header, .panel, .race-col, .caption, .callout, .scrim, .race-banner, .race-clock, .race-flag {
+  position: absolute;
+}
+
+.plate {
+  background:
+    linear-gradient(180deg, rgba(255, 255, 255, 0.16), rgba(255, 255, 255, 0) 38%),
+    linear-gradient(90deg, #2a3138 0%, #3d4650 18%, #2e363e 50%, #46505a 78%, #242a31 100%);
+  box-shadow:
+    inset 0 1px 0 rgba(255, 255, 255, 0.35),
+    inset 0 -2px 0 rgba(0, 0, 0, 0.55),
+    0 8px 18px rgba(0, 0, 0, 0.35);
+}
+
+.header {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  padding: 0 28px;
+  z-index: 2;
+}
+
+.plate-title {
+  font-family: "Segoe UI", system-ui, sans-serif;
+  font-weight: 700;
+  letter-spacing: 0.12em;
+  font-size: 22px;
+  color: #8e98a2;
+  text-shadow:
+    0 1px 0 rgba(255, 255, 255, 0.28),
+    0 -1px 0 rgba(0, 0, 0, 0.8);
+  white-space: nowrap;
+}
+
+.aspect-square .plate-title { font-size: 16px; letter-spacing: 0.08em; }
+
+.header-readout {
+  display: flex;
+  align-items: baseline;
+  gap: 22px;
+}
+
+.mode-label {
+  font-family: ui-monospace, "Courier New", monospace;
+  letter-spacing: 0.18em;
+  font-size: 14px;
+  color: var(--teal);
+  text-shadow: 0 0 10px rgba(94, 226, 208, 0.45);
+}
+
+.clock, .race-clock {
+  font-family: ui-monospace, "Courier New", monospace;
+  font-variant-numeric: tabular-nums;
+  color: var(--amber);
+  text-shadow:
+    0 0 12px rgba(255, 179, 71, 0.85),
+    0 0 28px rgba(255, 138, 31, 0.45);
+}
+
+.clock { font-size: 28px; letter-spacing: 0.04em; }
+
+.panel {
+  border-radius: 14px;
+  padding: 14px;
+  background:
+    linear-gradient(160deg, rgba(255, 255, 255, 0.22), rgba(255, 255, 255, 0) 28%),
+    linear-gradient(180deg, var(--steel-1), var(--steel-0) 42%, var(--steel-2));
+  box-shadow:
+    inset 0 1px 0 rgba(255, 255, 255, 0.38),
+    inset 0 -8px 16px rgba(0, 0, 0, 0.35),
+    0 14px 28px rgba(0, 0, 0, 0.45);
+}
+
+.panel canvas.view {
+  display: block;
+  width: 100%;
+  height: 100%;
+  border-radius: 6px;
+  background: #07080a;
+  box-shadow: inset 0 0 0 1px rgba(0, 0, 0, 0.65);
+}
+
+.screw {
+  position: absolute;
+  width: 12px;
+  height: 12px;
+  border-radius: 50%;
+  background:
+    radial-gradient(circle at 35% 35%, #f2f5f8 0 1px, transparent 2px),
+    radial-gradient(circle at 50% 50%, #d5dbe1 0 35%, #6c757e 55%, #2a3036 80%);
+  box-shadow:
+    inset 0 1px 1px rgba(255, 255, 255, 0.8),
+    0 1px 1px rgba(0, 0, 0, 0.6);
+  z-index: 2;
+}
+.screw-nw { left: 8px; top: 8px; }
+.screw-ne { right: 8px; top: 8px; }
+.screw-sw { left: 8px; bottom: 8px; }
+.screw-se { right: 8px; bottom: 8px; }
+
+.race-col { pointer-events: none; }
+
+.race-banner {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  border-radius: 8px;
+  font-size: 20px;
+  letter-spacing: 0.16em;
+  font-weight: 700;
+  color: #9aa4ae;
+  text-shadow:
+    0 1px 0 rgba(255, 255, 255, 0.28),
+    0 -1px 0 rgba(0, 0, 0, 0.75);
+}
+
+.aspect-square .race-banner { font-size: 15px; letter-spacing: 0.12em; }
+
+.race-clock {
+  display: flex;
+  align-items: center;
+  font-size: 64px;
+  letter-spacing: 0.02em;
+}
+
+.aspect-square .race-clock { font-size: 36px; }
+
+.race-flag {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  border-radius: 8px;
+  font-family: ui-monospace, "Courier New", monospace;
+  font-size: 28px;
+  letter-spacing: 0.2em;
+  color: #2a120c;
+  background: radial-gradient(circle at 50% 40%, #ffb090, var(--hot) 62%, #8a2414);
+  box-shadow:
+    0 0 18px rgba(255, 77, 46, 0.65),
+    inset 0 1px 0 rgba(255, 255, 255, 0.4);
+  opacity: 0;
+}
+
+.aspect-square .race-flag { font-size: 18px; }
+
+.race-flag.on { opacity: 1; }
+
+.caption {
+  z-index: 5;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  text-align: center;
+  padding: 0 48px;
+  font-family: "Segoe UI", system-ui, sans-serif;
+  font-weight: 600;
+  font-size: 40px;
+  line-height: 1.25;
+  letter-spacing: 0.01em;
+  color: #f4f7fb;
+  text-shadow:
+    0 2px 16px rgba(0, 0, 0, 0.9),
+    0 0 24px rgba(0, 0, 0, 0.65);
+  white-space: pre-line;
+  opacity: 0;
+  pointer-events: none;
+  transition: opacity 250ms linear;
+}
+
+.aspect-square .caption { font-size: 28px; padding: 0 28px; }
+
+.caption.on { opacity: 1; }
+
+.callout {
+  z-index: 6;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  text-align: center;
+  pointer-events: none;
+  opacity: 0;
+  transition: opacity 280ms ease;
+}
+
+.callout.on { opacity: 1; }
+
+.callout-main {
+  font-family: "Segoe UI", system-ui, sans-serif;
+  font-weight: 700;
+  font-size: 92px;
+  letter-spacing: 0.04em;
+  color: #fff8ee;
+  text-shadow:
+    0 0 18px rgba(255, 179, 71, 0.85),
+    0 0 48px rgba(255, 138, 31, 0.55),
+    0 2px 8px rgba(0, 0, 0, 0.8);
+  white-space: pre-line;
+}
+
+.aspect-square .callout-main { font-size: 64px; }
+
+.callout-sub {
+  margin-top: 12px;
+  max-width: 70%;
+  font-family: "Segoe UI", system-ui, sans-serif;
+  font-weight: 600;
+  font-size: 28px;
+  line-height: 1.35;
+  color: #e7edf2;
+  text-shadow: 0 2px 14px rgba(0, 0, 0, 0.85);
+  white-space: pre-line;
+}
+
+.aspect-square .callout-sub { font-size: 22px; max-width: 86%; }
+
+.scrim {
+  z-index: 7;
+  background: #000;
+  opacity: 0;
+  pointer-events: none;
+}
+
+/* Tool drawer under the scaled stage. */
+
+.tools {
+  position: relative;
+  z-index: 1;
+  padding: 18px 22px 40px;
+  color: var(--ink);
+  background:
+    linear-gradient(180deg, rgba(255, 255, 255, 0.04), transparent 40px),
+    linear-gradient(180deg, #12161b, #0c0e12);
+  border-top: 1px solid rgba(255, 255, 255, 0.08);
+}
+
+.strip {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 14px 18px;
+}
+
+.strip button, .pane-head button {
+  font-family: "Segoe UI", system-ui, sans-serif;
+  font-size: 14px;
+  letter-spacing: 0.08em;
+  text-transform: uppercase;
+  color: #1a140c;
+  background: linear-gradient(180deg, #ffd089, var(--amber-deep));
+  border: 0;
+  border-radius: 6px;
+  padding: 8px 14px;
+  box-shadow:
+    inset 0 1px 0 rgba(255, 255, 255, 0.7),
+    0 1px 0 rgba(0, 0, 0, 0.5);
+  cursor: pointer;
+}
+
+.strip button:hover, .pane-head button:hover { filter: brightness(1.05); }
+
+.speed, .sample, .race-toggle, .modes label {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  font-size: 13px;
+  letter-spacing: 0.08em;
+  text-transform: uppercase;
+  color: var(--ink-dim);
+}
+
+.speed input[type="range"] { width: 160px; accent-color: var(--amber-deep); }
+
+.speed-readout {
+  font-family: ui-monospace, "Courier New", monospace;
+  color: var(--amber);
+  min-width: 7.5em;
+  text-transform: none;
+  letter-spacing: 0;
+}
+
+select, textarea {
+  font-family: ui-monospace, "Courier New", monospace;
+  color: #e8eef3;
+  background: #0b0d10;
+  border: 1px solid #2c343c;
+  border-radius: 6px;
+  padding: 6px 8px;
+}
+
+select { font-family: "Segoe UI", system-ui, sans-serif; }
+
+.modes {
+  border: 1px solid #2a3138;
+  border-radius: 8px;
+  margin: 0;
+  padding: 6px 10px 8px;
+}
+
+.modes legend {
+  padding: 0 6px;
+  letter-spacing: 0.12em;
+  text-transform: uppercase;
+  font-size: 11px;
+  color: var(--ink-dim);
+}
+
+.race-summary {
+  margin: 12px 0 0;
+  font-family: ui-monospace, "Courier New", monospace;
+  font-size: 18px;
+  color: var(--amber);
+  text-shadow: 0 0 12px rgba(255, 138, 31, 0.35);
+}
+
+.sample-desc {
+  margin: 8px 0 14px;
+  max-width: 80em;
+  color: var(--ink-dim);
+  line-height: 1.45;
+}
+
+.editors {
+  display: grid;
+  grid-template-columns: 1.2fr 1fr 0.8fr;
+  gap: 14px;
+}
+
+@media (max-width: 1100px) {
+  .editors { grid-template-columns: 1fr; }
+}
+
+.pane {
+  background: #10141a;
+  border: 1px solid #262c33;
+  border-radius: 10px;
+  padding: 10px;
+  min-width: 0;
+}
+
+.pane-head {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  margin-bottom: 8px;
+  letter-spacing: 0.14em;
+  text-transform: uppercase;
+  font-size: 12px;
+  color: var(--ink-dim);
+}
+
+textarea.source { width: 100%; height: 280px; resize: vertical; }
+textarea.cards { width: 100%; height: 90px; resize: vertical; }
+
+.errors {
+  margin: 8px 0 0;
+  padding-left: 18px;
+  color: var(--hot);
+  font-family: ui-monospace, "Courier New", monospace;
+  font-size: 13px;
+}
+
+.listing-scroll { max-height: 280px; overflow: auto; }
+
+table.listing {
+  width: 100%;
+  border-collapse: collapse;
+  font-family: ui-monospace, "Courier New", monospace;
+  font-size: 12px;
+}
+
+table.listing th {
+  text-align: left;
+  color: var(--ink-dim);
+  font-weight: 600;
+  position: sticky;
+  top: 0;
+  background: #10141a;
+}
+
+table.listing td { padding: 2px 8px 2px 0; white-space: nowrap; }
+table.listing td:last-child {
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  max-width: 280px;
+}
+
+table.listing tr.current td {
+  background: rgba(94, 226, 208, 0.16);
+  color: var(--teal);
+}
+
+pre.punched {
+  margin: 0;
+  min-height: 120px;
+  max-height: 180px;
+  overflow: auto;
+  font-family: ui-monospace, "Courier New", monospace;
+  font-size: 12px;
+  color: var(--amber);
+}
+
+.hud {
+  margin-top: 12px;
+  font-family: ui-monospace, "Courier New", monospace;
+  font-size: 14px;
+  letter-spacing: 0.03em;
+  color: #d5dde4;
+}
