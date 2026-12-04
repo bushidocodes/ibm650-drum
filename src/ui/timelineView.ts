@@ -179,7 +179,7 @@ export class TimelineView implements View {
     ctx.font = `11px ${FONT}`;
     ctx.fillStyle = 'rgba(190, 204, 210, 0.7)';
     ctx.fillText(state.label, 118, 27);
-    legend(ctx, 230, 27);
+    legend(ctx, Math.max(230, 118 + ctx.measureText(state.label).width + 22), 27);
 
     const pct = Math.round((waitWt / SPAN) * 100);
     drawMeter(ctx, w - 18, 8, pct);

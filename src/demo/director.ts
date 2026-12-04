@@ -126,6 +126,8 @@ export function startDemo(app: App, params: URLSearchParams): void {
     if (end && timeMs >= end.startMs + 200) {
       scrim = Math.min(0.88, ((timeMs - end.startMs - 200) / 1000) * 0.88);
     }
+    // Soften the busy drum behind the title card, then release it.
+    if (timeMs < 5000) scrim = Math.max(scrim, 0.5 * Math.min(1, (5000 - timeMs) / 800));
     const result = calloutsAt(timeMs).find((c) => c.role === 'raceResult');
     if (result && calloutText(result).show) scrim = Math.max(scrim, 0.55);
     stage.setScrim(scrim);

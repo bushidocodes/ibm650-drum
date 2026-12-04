@@ -514,3 +514,12 @@ pre.punched {
 }
 .aspect-square .callout.badge { padding: 0 24px 330px 0; }
 .aspect-square .callout.badge .callout-main { font-size: 30px; }
+
+.header[hidden] { display: none; }
+.aspect-square .plate-title { font-size: 13px; letter-spacing: 0.08em; white-space: nowrap; }
+.aspect-square .mode-label { font-size: 10px; white-space: nowrap; }
+.aspect-square .clock { font-size: 20px; white-space: nowrap; }
+.aspect-square .header { padding: 0 16px; }
+.aspect-square .header-readout { gap: 12px; }
+.aspect-square .plate-title { font-size: 12px; letter-spacing: 0.04em; }
+.aspect-square .mode-label { letter-spacing: 0.08em; }

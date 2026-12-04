@@ -317,10 +317,10 @@ export class Stage {
   private layoutSingle(square: boolean): void {
     if (square) {
       place(this.header, { x: 0, y: 0, w: 1080, h: 56 });
-      place(this.singleNodes[0], { x: 12, y: 64, w: 1056, h: 470 });
-      place(this.singleNodes[1], { x: 12, y: 546, w: 1056, h: 300 });
-      place(this.singleNodes[2], { x: 12, y: 858, w: 1056, h: 100 });
-      place(this.captionEl, { x: 24, y: 968, w: 1032, h: 100 });
+      place(this.singleNodes[0], { x: 12, y: 64, w: 1056, h: 430 });
+      place(this.singleNodes[1], { x: 12, y: 504, w: 1056, h: 300 });
+      place(this.singleNodes[2], { x: 12, y: 814, w: 1056, h: 150 });
+      place(this.captionEl, { x: 24, y: 972, w: 1032, h: 96 });
     } else {
       place(this.header, { x: 0, y: 0, w: 1920, h: 70 });
       place(this.singleNodes[0], { x: 20, y: 80, w: 1160, h: 620 });
