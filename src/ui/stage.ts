@@ -262,6 +262,11 @@ export class Stage {
     }
   }
 
+  /** Compact running-stat style instead of the full-stage hero card. */
+  setCalloutBadge(on: boolean): void {
+    this.calloutEl.classList.toggle('badge', on);
+  }
+
   hideCallout(): void {
     window.clearTimeout(this.calloutTimer);
     this.calloutEl.style.transition = '';

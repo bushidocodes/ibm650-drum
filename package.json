@@ -7,10 +7,13 @@
     "build": "vite build",
     "typecheck": "tsc --noEmit",
     "test": "vitest run",
-    "preview": "vite preview"
+    "preview": "vite preview",
+    "record": "node scripts/record-demo.mjs",
+    "record:square": "node scripts/record-demo.mjs --aspect=square"
   },
   "devDependencies": {
     "@types/node": "^26.6.11",
+    "playwright": "^1.49.1",
     "typescript": "^5.8.3",
     "vite": "^6.3.5",
     "vitest": "^3.1.4"

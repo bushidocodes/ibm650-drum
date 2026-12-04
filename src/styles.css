@@ -501,3 +501,16 @@ pre.punched {
   letter-spacing: 0.03em;
   color: #d5dde4;
 }
+
+/* Compact running-stat badge (demo): sits on the empty lower part of the console panel. */
+.callout.badge { justify-content: flex-end; align-items: flex-end; padding: 0 60px 380px 0; }
+.callout.badge .callout-main {
+  font-size: 40px;
+  padding: 8px 26px;
+  background: rgba(8, 10, 12, 0.78);
+  border: 1px solid rgba(255, 138, 31, 0.55);
+  border-radius: 6px;
+  color: #ffb347;
+}
+.aspect-square .callout.badge { padding: 0 24px 330px 0; }
+.aspect-square .callout.badge .callout-main { font-size: 30px; }
