@@ -1,0 +1,11 @@
+# A short history of the 650 and optimum programming
+
+IBM announced the 650 "Magnetic Drum Calculator" on 2 July 1953 and delivered the first machines in December 1954. IBM expected to place about 50; roughly 2,000 were installed by 1962, which made it the first mass-produced computer ([Columbia University Computing History](https://www.columbia.edu/cu/computinghistory/650.html), [Wikipedia](https://en.wikipedia.org/wiki/IBM_650)).
+
+Its memory was a magnetic drum spinning at 12,500 rpm holding 2,000 ten-digit words, 50 words around each of 40 bands. One revolution takes 4.8 ms, so one word passes the read head every 0.096 ms ([650 Manual of Operation, p.79](https://www.bitsavers.org/pdf/ibm/650/22-6060-2_650_OperMan.pdf); [Bashe et al. 1981](https://www.ece.ucdavis.edu/~vojin/CLASSES/EEC272/S2005/Papers/IBM-Architecture-Bashe_sep81.pdf)).
+
+The consequence is the 650's two-address instruction: `OP DATA NEXT`. After finishing an instruction the machine does not fetch "the next word"; it fetches the word at the address the instruction names. Put that word where the drum will be when the arithmetic finishes and there is no wait; put it one word too early and you wait almost a full revolution. The manual shows an add and its successor taking 8 word times when placed well and as many as 106 when placed badly ([Manual of Operation, p.83](https://www.bitsavers.org/pdf/ibm/650/22-6060-2_650_OperMan.pdf)).
+
+IBM's Stan Poley wrote SOAP, the Symbolic Optimal Assembly Program, to make the assembler choose those locations, and in 1957 a student at Case Institute of Technology, Donald Knuth, read its published listing and went on to write Case SOAP III and SuperSoap ([Columbia](https://www.columbia.edu/cu/computinghistory/650.html); [Knuth, "The IBM 650: An Appreciation from the Field", 1986](https://www.ed-thelen.org/comp-hist/KnuthIBM650Appreciation.pdf)). See [LORE.md](LORE.md) for sourced stories and links, and [MACHINE.md](MACHINE.md) for the timing rules this emulator implements.
+
+The book that inspired this project: Bashe, Johnson, Palmer and Pugh, *IBM's Early Computers: A Technical History*, MIT Press ([publisher page](https://mitpress.mit.edu/9780262022255/ibms-early-computers/)).

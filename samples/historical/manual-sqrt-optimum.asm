@@ -1,0 +1,28 @@
+* HISTORICAL: IBM 650 Manual of Operation (Form 22-6060-2), Figure 87, p.88.
+* Same square-root routine as manual-sqrt-sequential.asm, but with the
+* manual's OPTIMUM locations ("requires .152 sec", about 2.1 times faster).
+* Provenance: re-keyed by hand from the printed figure; see samples/historical/README.md.
+* Start at 0139. Exit is 0128 (HLT here). Answer: a(n) at 0144.
+0139 RAL 0142 0148
+0148 AUP 8001 0105
+0105 MPY 0108 0189
+0189 STU 0144 0147
+0147 RAU 0100 0155
+0155 MPY 0108 0140
+0140 DVR 0144 0134
+0134 AUP 0137 0141
+0141 MPY 0144 0125
+0125 STU 0130 0133
+0133 SUP 0144 0120
+0120 NZU 0124 0128
+0124 BMI 0127 0128
+0127 LDD 0130 0135
+0135 STD 0144 0147
+0128 HLT 0000 0128
+0142 DC +5000000000
+0108 DC +5000000000
+0144 DC +0000000000
+0100 DC +5000000000
+0137 DC +5000000000
+0130 DC +0000000000
+END 0139
